@@ -52,7 +52,7 @@ jobs:
           brew tap "$tap" "file://$origin"
           directory=$(brew --repo "$tap")
           if brew command trust >/dev/null 2>&1; then
-            brew trust "$tap"
+            brew trust --tap "$tap"
           fi
           if [[ "$PHASE" == upgrade ]]; then
             test "$(git -C "$directory" rev-parse HEAD)" = "$base"
@@ -61,7 +61,12 @@ jobs:
             git -C "$origin" update-ref refs/heads/main "$candidate" "$base"
             brew update
             test "$(git -C "$directory" rev-parse HEAD)" = "$candidate"
-            brew upgrade "$package"
+            brew list --cask --versions semidx | grep -Fx 'semidx 0.57.1'
+            semidx --version | grep -F '0.57.1'
+            brew upgrade --cask "$package"
+            # Homebrew intentionally leaves the old keg unlinked for manual cleanup.
+            brew list --formula --versions semidx | grep -Fx 'semidx 0.44.9'
+            brew uninstall --formula --force semidx
           else
             test "$(git -C "$directory" rev-parse HEAD)" = "$candidate"
             brew install --cask "$package"
