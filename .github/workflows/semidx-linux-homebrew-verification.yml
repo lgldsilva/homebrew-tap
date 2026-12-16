@@ -1,0 +1,75 @@
+name: Semidx Linux Homebrew package verification
+on:
+  push:
+    branches: [verify/semidx-0.57.1-homebrew]
+permissions:
+  contents: read
+jobs:
+  native-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [clean, upgrade]
+    env:
+      PHASE: ${{ matrix.phase }}
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure disposable runner's Homebrew
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+            NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+          fi
+          echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - name: Verify exact tap candidate with Homebrew
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base=81dc4f95f18407c1b90a75a54a21115d1ed67937
+          candidate=2c664ad5ffc955f4f1ace0ae52a932f35d16c486
+          git merge-base --is-ancestor "$candidate" HEAD
+          brew --version
+          uname -m
+          tap=lgldsilva/tap
+          package=$tap/semidx
+          origin="$RUNNER_TEMP/test-homebrew-tap.git"
+          git clone --bare "$GITHUB_WORKSPACE" "$origin"
+          git -C "$origin" symbolic-ref HEAD refs/heads/main
+          if [[ "$PHASE" == upgrade ]]; then
+            git -C "$origin" update-ref refs/heads/main "$base"
+          else
+            git -C "$origin" update-ref refs/heads/main "$candidate"
+          fi
+          brew tap "$tap" "file://$origin"
+          directory=$(brew --repo "$tap")
+          if brew command trust >/dev/null 2>&1; then
+            brew trust "$tap"
+          fi
+          if [[ "$PHASE" == upgrade ]]; then
+            test "$(git -C "$directory" rev-parse HEAD)" = "$base"
+            brew install --formula "$package"
+            brew list --formula --versions semidx | grep -Fx 'semidx 0.44.9'
+            git -C "$origin" update-ref refs/heads/main "$candidate" "$base"
+            brew update
+            test "$(git -C "$directory" rev-parse HEAD)" = "$candidate"
+            brew upgrade "$package"
+          else
+            test "$(git -C "$directory" rev-parse HEAD)" = "$candidate"
+            brew install --cask "$package"
+          fi
+          brew list --cask --versions semidx | grep -Fx 'semidx 0.57.1'
+          if brew list --formula --versions | grep -E '^semidx '; then
+            echo 'Legacy formula still installed' >&2
+            exit 1
+          fi
+          semidx --version | grep -F '0.57.1'
+          chatrag --help
