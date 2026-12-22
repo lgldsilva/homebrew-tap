@@ -1,24 +1,24 @@
-# Backfilled from the published Semidx v0.57.1 release.
+# Backfilled from the published Semidx v0.57.2 release.
 cask "semidx" do
-  version "0.57.1"
+  version "0.57.2"
 
   on_macos do
     on_arm do
-      sha256 "0a850728ac1822b9e7102b4ccc6a38f53e505f2d25390e635430b2ac83057f20"
+      sha256 "6d84ad70350946b132d3bb0ed9d05a47f0119b47005bba234e818c54df9cdedf"
       url "https://github.com/lgldsilva/semidx/releases/download/v#{version}/semidx_#{version}_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "8a647364048591232eb15a96c4b879cd877ce9791974cae7ecd2f7816aa8e0a4"
+      sha256 "a98598b26f99686866a60a36a519b8376257cd27e0c167ad530c02769febd7f6"
       url "https://github.com/lgldsilva/semidx/releases/download/v#{version}/semidx_#{version}_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "6d99e45972782ba6b38f58249c89895aa07a646d6c1953d061820a29892830a0"
+      sha256 "3e5e098b82378eda81f1f5551ef0502d892334116ba7512cb83de9b4076cbeb4"
       url "https://github.com/lgldsilva/semidx/releases/download/v#{version}/semidx_#{version}_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "c8972d05a45df12c7666c2662c7ca888f3823ff0ac6904a9526524703369e3c9"
+      sha256 "e5dcc29bb2c59d4a4b82330a1c52d9abfab1279d46816d2f6a1303f4693e797b"
       url "https://github.com/lgldsilva/semidx/releases/download/v#{version}/semidx_#{version}_linux_amd64.tar.gz"
     end
   end
